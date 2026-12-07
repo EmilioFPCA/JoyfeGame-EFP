@@ -1,9 +1,11 @@
 # Ignorar todo
 *
 
+# Permitir entrar en las carpetas
+!*/
+
 # Excepto los .sol
 !*.sol
-!**/*.sol
 
 # Excepto el propio .gitignore
 !.gitignore
