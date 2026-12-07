@@ -1,0 +1,9 @@
+# Ignorar todo
+*
+
+# Excepto los .sol
+!*.sol
+!**/*.sol
+
+# Excepto el propio .gitignore
+!.gitignore
