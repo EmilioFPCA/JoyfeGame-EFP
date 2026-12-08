@@ -17,16 +17,14 @@ contract JoyfeGame is Ownable {
     error InvalidWithdrawalThreshold(uint256 withdrawalThreshold);
 
     constructor(
-        address _ownerAddress,
         address _tokenAddress,
         address _whitelistAddress,
         uint256 _withdrawalThreshold
-    ) {
-        if (!_withdrawalThreshold > 0)
+    ) Ownable(msg.sender) {
+        if (_withdrawalThreshold < 0)
             revert InvalidWithdrawalThreshold(_withdrawalThreshold);
 
         withdrawalThreshold = _withdrawalThreshold;
-        ownerAddress = _ownerAddress;
         joyfeToken = JoyfeToken(_tokenAddress);
         joyfeWhitelist = JoyfeWhitelist(_whitelistAddress);
     }
