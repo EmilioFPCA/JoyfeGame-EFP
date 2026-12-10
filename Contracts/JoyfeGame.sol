@@ -29,11 +29,18 @@ contract JoyfeGame is Ownable {
     uint256 private withdrawalThreshold;
     uint256 private nextItemId = 1;
 
-    uint256 public constant JOY_per_ETH = 10000;
+    uint256 public constant JOY_PER_ETH = 10000;
 
-    mapping(address => Jugador) public players;
+    mapping(address => Jugador) private players;
     mapping(uint256 => Item) public items;
-    mapping(address => uint256[]) public playersInventory;
+    mapping(address => uint256[]) private playersInventory;
+
+    event PlayerRegistered(address _address);
+    event MintedJOY(uint256 _amount);
+    event ItemCreated(uint256 _id);
+    event ItemBought(uint256 _id);
+    event ItemUpdated(uint256 indexed _id);
+    event FundsWithdrawn(address indexed to, uint256 amount);
 
     error PlayerNotValid(address _playerAddress);
     error InvalidWithdrawalThreshold(uint256 withdrawalThreshold);
@@ -47,20 +54,13 @@ contract JoyfeGame is Ownable {
     error ItemNotActive();
     error TransferFailed();
 
-    event PlayerRegistered(address _address);
-    event MintedJOY(uint256 _amount);
-    event ItemCreated(uint256 _id);
-    event ItemBought(uint256 _id);
-    event ItemUpdated(uint256 indexed _id);
-    event FundsWithdrawn(address indexed to, uint256 amount);
-
     modifier onlyAllowedPlayer(address _playerAddress) {
         if (!joyfeWhitelist.isAllowed(_playerAddress))
             revert PlayerNotValid(_playerAddress);
         _;
     }
 
-    modifier onlyActivePLayer(address _playerAddress) {
+    modifier onlyActivePlayer(address _playerAddress) {
         if (
             !joyfeWhitelist.isAllowed(_playerAddress) ||
             joyfeWhitelist.isBanned(_playerAddress) ||
@@ -74,12 +74,20 @@ contract JoyfeGame is Ownable {
         address _whitelistAddress,
         uint256 _withdrawalThreshold
     ) Ownable(msg.sender) {
+        if (_tokenAddress == address(0)) revert InvalidAddress(_tokenAddress);
+        if (_whitelistAddress == address(0))
+            revert InvalidAddress(_whitelistAddress);
         if (_withdrawalThreshold == 0)
             revert InvalidWithdrawalThreshold(_withdrawalThreshold);
 
         withdrawalThreshold = _withdrawalThreshold;
         joyfeToken = JoyfeToken(_tokenAddress);
         joyfeWhitelist = JoyfeWhitelist(_whitelistAddress);
+    }
+
+    ///@notice Esta funcion sirve para que el contrato no de error cuando le pasan directamente ether
+    receive() external payable {
+        _checkAndWithdraw();
     }
 
     /// @notice funcion que incluye a un jugador a la whitelist
@@ -113,10 +121,10 @@ contract JoyfeGame is Ownable {
     }
 
     ///@notice funcion que transforma ETH en JOY
-    function swapETHforJOY() external payable onlyActivePLayer(msg.sender) {
+    function swapETHforJOY() external payable onlyActivePlayer(msg.sender) {
         if (msg.value == 0) revert InvalidAmount(msg.value);
 
-        uint256 cantidad = msg.value * JOY_per_ETH;
+        uint256 cantidad = msg.value * JOY_PER_ETH;
 
         joyfeToken.mint(msg.sender, cantidad);
         emit MintedJOY(cantidad);
@@ -162,65 +170,23 @@ contract JoyfeGame is Ownable {
 
     /// @notice un usuario puede comprar un objeto, si el usuario no tiene JOY suficiente, le propio transferFrom ya gestiona el error
     /// @param _itemId item del objeto que quieres comprar
-    function buyItem(uint256 _itemId) external onlyActivePLayer(msg.sender) {
+    function buyItem(uint256 _itemId) external onlyActivePlayer(msg.sender) {
         if (_itemId == 0 || _itemId >= nextItemId) revert InvalidId();
         if (!items[_itemId].isActive) revert ItemNotActive();
         if (items[_itemId].stock == 0) revert OutOfStock();
 
         // Cobrar los JOY al jugador
-
         joyfeToken.transferFrom(msg.sender, owner(), items[_itemId].joyPrice);
 
         // Meter en el mapping de inventario el objeto a ese jugador y sumar ammountBoughtItems
-
         playersInventory[msg.sender].push(_itemId);
         players[msg.sender].ammountBoughtItems += 1;
 
         // Quitar stock a ese item
-
         items[_itemId].stock -= 1;
 
         // Emitir el evento
-
         emit ItemBought(_itemId);
-    }
-
-    /// @notice funcion que devuelve el perfil de un jugador valido
-    /// @param _playerAddress el address del usuario del que quieres ver el perfil
-    function getPlayerProfile(
-        address _playerAddress
-    ) external view returns (Jugador memory) {
-        if (!players[_playerAddress].isRegistered)
-            revert InvalidAddress(_playerAddress);
-
-        return players[_playerAddress];
-    }
-
-    /// @notice funcion que devuelve el inventario de un jugador valido
-    /// @param _playerAddress el address del usuario del que quieres conseguir el inventario
-    function getPlayerInventory(
-        address _playerAddress
-    ) external view returns (uint256[] memory) {
-        if (!players[_playerAddress].isRegistered)
-            revert InvalidAddress(_playerAddress);
-
-        return playersInventory[_playerAddress];
-    }
-
-    ///@notice la funcion verifica si se ha llegado al minimo para retirar de el valor del contrato hacia el address del owner
-    function _checkAndWithdraw() private {
-        uint256 balance = address(this).balance;
-        if (balance >= withdrawalThreshold) {
-            (bool success, ) = payable(owner()).call{value: balance}("");
-
-            if (!success) revert TransferFailed();
-            emit FundsWithdrawn(owner(), balance);
-        }
-    }
-
-    ///@notice Esta funcion sirve para que el contrato no de error cuando le pasan directamente ether
-    receive() external payable {
-        _checkAndWithdraw();
     }
 
     /// @notice Funcion extra. Lo que queria es crear una funcion estilo patch, como si fuera una api, para los objetos
@@ -247,5 +213,40 @@ contract JoyfeGame is Ownable {
         }
 
         emit ItemUpdated(_itemId);
+    }
+
+    /// @notice funcion que devuelve el perfil de un jugador valido
+    /// @param _playerAddress el address del usuario del que quieres ver el perfil
+    /// @return Estructura Jugador con sus datos
+    function getPlayerProfile(
+        address _playerAddress
+    ) external view returns (Jugador memory) {
+        if (!players[_playerAddress].isRegistered)
+            revert InvalidAddress(_playerAddress);
+
+        return players[_playerAddress];
+    }
+
+    /// @notice funcion que devuelve el inventario de un jugador valido
+    /// @param _playerAddress el address del usuario del que quieres conseguir el inventario
+    /// @return Array con los IDs de los items comprados
+    function getPlayerInventory(
+        address _playerAddress
+    ) external view returns (uint256[] memory) {
+        if (!players[_playerAddress].isRegistered)
+            revert InvalidAddress(_playerAddress);
+
+        return playersInventory[_playerAddress];
+    }
+
+    ///@notice la funcion verifica si se ha llegado al minimo para retirar de el valor del contrato hacia el address del owner
+    function _checkAndWithdraw() private {
+        uint256 balance = address(this).balance;
+        if (balance >= withdrawalThreshold) {
+            (bool success, ) = payable(owner()).call{value: balance}("");
+
+            if (!success) revert TransferFailed();
+            emit FundsWithdrawn(owner(), balance);
+        }
     }
 }

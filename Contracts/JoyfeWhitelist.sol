@@ -19,24 +19,24 @@ contract JoyfeWhitelist is Ownable {
 
     address private joyfeGame;
 
-    error NotAuthorized(address caller);
-    error InvalidAccess();
-    error PlayerIsBanned(address caller);
-    error PlayerNotBanned(address player);
-
     event JoyfeGameUpdated(address indexed newJoyfeGame);
     event PlayerAllowed(address indexed player);
     event PlayerBanned(address indexed player);
     event PlayerUnBanned(address indexed player);
 
-    constructor(address initialOwner) Ownable(initialOwner) {}
+    error NotAuthorized(address caller);
+    error InvalidAccess();
+    error PlayerIsBanned(address caller);
+    error PlayerNotBanned(address player);
 
-    modifier IsOwnerOrGame() {
+    modifier isOwnerOrGame() {
         if (msg.sender != joyfeGame && msg.sender != owner()) {
             revert NotAuthorized(msg.sender);
         }
         _;
     }
+
+    constructor(address initialOwner) Ownable(initialOwner) {}
 
     /// @notice Actualiza la direccion del contarto del juego
     /// @param _newGame Es la nueva direccion del juego que va a ser usada
@@ -47,29 +47,9 @@ contract JoyfeWhitelist is Ownable {
         emit JoyfeGameUpdated(_newGame);
     }
 
-    /// @notice Compueba si un usuario esta ya admitido
-    /// @param _player Usuario al que se va a comprobar
-    function isAllowed(address _player) public view returns (bool) {
-        bool allowed = false;
-
-        if (statuses[_player] == Status.Allowed) allowed = true;
-
-        return allowed;
-    }
-
-    /// @notice Compueba si un usuario esta baneado o no
-    /// @param _player Usuario al que se va a comprobar
-    function isBanned(address _player) public view returns (bool) {
-        bool banned = false;
-
-        if (statuses[_player] == Status.Banned) banned = true;
-
-        return banned;
-    }
-
     /// @notice Permite el acceso al JoyfeGame a un jugador
     /// @param _player Usuario al que se va a admitir
-    function allow(address _player) external IsOwnerOrGame {
+    function allow(address _player) external isOwnerOrGame {
         if (statuses[_player] == Status.Banned) revert PlayerIsBanned(_player);
 
         statuses[_player] = Status.Allowed;
@@ -78,7 +58,7 @@ contract JoyfeWhitelist is Ownable {
 
     /// @notice Banea un jugador de JoyfeGame
     /// @param _player Usuario al que se va a banear
-    function ban(address _player) external IsOwnerOrGame {
+    function ban(address _player) external isOwnerOrGame {
         if (isBanned(_player)) revert PlayerIsBanned(_player);
 
         statuses[_player] = Status.Banned;
@@ -92,5 +72,27 @@ contract JoyfeWhitelist is Ownable {
 
         statuses[_player] = Status.Allowed;
         emit PlayerUnBanned(_player);
+    }
+
+    /// @notice Compueba si un usuario esta ya admitido
+    /// @param _player Usuario al que se va a comprobar
+    /// @return true si el usuario esta permitido
+    function isAllowed(address _player) public view returns (bool) {
+        bool allowed = false;
+
+        if (statuses[_player] == Status.Allowed) allowed = true;
+
+        return allowed;
+    }
+
+    /// @notice Compueba si un usuario esta baneado o no
+    /// @param _player Usuario al que se va a comprobar
+    /// @return true si el usuario esta baneado
+    function isBanned(address _player) public view returns (bool) {
+        bool banned = false;
+
+        if (statuses[_player] == Status.Banned) banned = true;
+
+        return banned;
     }
 }

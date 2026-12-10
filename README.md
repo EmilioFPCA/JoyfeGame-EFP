@@ -38,6 +38,8 @@ Esto sucede porque cada vez que se llama a la funcion de pasar de ETH a JOY, se 
 
 Por cierto, en la testnet (sepolia) en la que he desplegado todo esta el minimo de retiro bastante bajo porque google cloud da 0.05 ETH y ese ha sido mi faucet.
 
+Pero en produccion seria de 10 ETH
+
 ## Funcion extra
 
 Pense que para el juego le vendria bien una forma de poder actualizar los objetos una vez creados, entonces, inspirandome del tipico metodo patch de una api cualquiera, hice algo parecido.
@@ -55,3 +57,5 @@ Para el proyecto he usado muy poca IA, sobre todo para guiarme un poco y que me 
 Todos los comentarios de natspec los he puesto yo, he picado la mayoria del programa a mano. Las unicas excepciones siendo la funcion de _checkAndWithdraw() y algunos errores y eventos del juego cuando ya estaba un poco cansado de crear un error por cada if. Hice las comprobaciones, le puse un error y evento que no existia y luego le pedi que los declarase arriba.
 
 Eso si, los nombres de las capturas y el archivo de DATOS.md, ha sido todo IA.
+
+(Entregue esto pero luego me di cuenta de que algunas funciones y variables no estaban en el orden oficial de solidity y lo volvi a montar todo)

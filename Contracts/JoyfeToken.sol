@@ -8,23 +8,22 @@ import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 /// @title JoyfeToken
 /// @author Emilio Freire Peris
 /// @notice Token del JoyfeGame (JOY)
-
 contract JoyfeToken is ERC20, Ownable {
     address private joyfeGame;
 
-    error NotJoyfeGame(address caller);
-    error InvalidAddress();
-
     event JoyfeGameUpdated(address newJoyfeGame);
 
-    constructor(
-        address initialOwner
-    ) ERC20("JoyfeToken", "JOY") Ownable(initialOwner) {}
+    error NotJoyfeGame(address caller);
+    error InvalidAddress();
 
     modifier isJoyfeGame() {
         if (msg.sender != joyfeGame) revert NotJoyfeGame(msg.sender);
         _;
     }
+
+    constructor(
+        address initialOwner
+    ) ERC20("JoyfeToken", "JOY") Ownable(initialOwner) {}
 
     /// @notice Actualiza la direccion del contarto del juego
     /// @param _newGame Es la nueva direccion del juego que va a ser usada
