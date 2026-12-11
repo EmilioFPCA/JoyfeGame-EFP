@@ -5,19 +5,19 @@ EOA del despliegue (owner): 0x04b92FA643066FbFdd81bfBc46CF93117Dc88B49
 
 | Contrato       | Address                                    | Verificado (enlace)                                                                 |
 |----------------|--------------------------------------------|-------------------------------------------------------------------------------------|
-| JoyfeToken     | 0x84e0D45D517D0026432Ee725D79b9A1277CCBA9e | https://sepolia.etherscan.io/address/0x84e0D45D517D0026432Ee725D79b9A1277CCBA9e#code |
-| JoyfeWhitelist | 0xa524297d80E5953191442B270A5948351E6A816F | https://sepolia.etherscan.io/address/0xa524297d80E5953191442B270A5948351E6A816F#code |
-| JoyfeGame      | 0xEf53eD846d4C05A2CB5607855C605dEFe70a65A1 | https://sepolia.etherscan.io/address/0xEf53eD846d4C05A2CB5607855C605dEFe70a65A1#code |
+| JoyfeToken     | 0xc4c753412E48575B855b6b8CE7f90308C2f803ea | https://sepolia.etherscan.io/address/0xc4c753412E48575B855b6b8CE7f90308C2f803ea#code |
+| JoyfeWhitelist | 0xCB44A868db16A5e2F82F32F01c577B2F6315d82D | https://sepolia.etherscan.io/address/0xCB44A868db16A5e2F82F32F01c577B2F6315d82D#code |
+| JoyfeGame      | 0x453641e91443F9eC54e3E4FF126172143289F924 | https://sepolia.etherscan.io/address/0x453641e91443F9eC54e3E4FF126172143289F924#code |
 
-| Requisito | Prueba realizada                                             | TX hash                                                            |
-|-----------|--------------------------------------------------------------|--------------------------------------------------------------------|
-| F-1       | Mint desde cuenta no autorizada                              | 0xbfe327715be7066ac8a63f09609c87de0c2c53d7afd0d403e0cc62b89f0e85d9 |
-| F-2       | Whitelist: permitir, banear y consultar estado               | (consulta view - captura)                                          |
-| F-3       | Dar de alta (allowPlayer) desde JoyfeGame                    | 0xd2d3b29159956cc83ce9d63c597d1c087476018220d79253336218e83daaa550 |
-| F-4       | Registro de jugador con alias (y rechazo sin permiso)        | 0x28bd1594a47b4e2f732c8c9489d578953f2ff82467a361cb0715512dac382a3b / 0xaf7861cc9bcf28bbd76815c8936161233f23e8da4d55238491bca3dae26d6148 |
-| F-5       | Swap ETH→JOY con el tipo de cambio definido                  | 0x7c378468663b883c465096bb66e2bb1440d66e42aebc43e16c99bb88e3103fc4 |
-| F-6       | Crear ítem en catálogo y activarlo                           | 0x0029fef9afe99e8018dad4e1963189aeedfe6271cf5e6e22a95ad4c48fe512d7 / 0xef2380a8a3bffd4296eaa77f6179bc7abe0f578640e00a3610f118fcd937cfa6 |
-| F-7       | Approve en JoyfeToken + compra de ítem con JOY (buyItem)     | 0x44b7dc3fa6d11b18d25e652c0c6786da567c89bc367aa033d63da3490059f600 / 0x00f035c7580554073cff0b26ef4fb4090699cf3293da2cd55fa406073f4c852b |
-| F-8       | Consulta de perfil e inventario del jugador                  | (llamada view - captura)                                           |
-| F-9       | Swap que supera el umbral y retira ETH automáticamente       | 0x47e0e067c0154967b5604b9a1268ca06844db46f928bd508d2c5bc3248babb5d |
-| F-10      | Edición parcial de ítem (updateItem estilo PATCH)            | 0x0217958296e4fdbe058d047f317949724852f1addabbc55db78dee7ab9c0a3a |
+| Requisito | Prueba realizada                                             | TX hash |
+|-----------|--------------------------------------------------------------|---------|
+| F-1       | Mint desde cuenta no autorizada                              | 0x01c68d8fbaa5ac3beb4c552e936e2811dfab38b1d4634442f10493b58179619c |
+| F-2       | Whitelist: permitir, banear y consultar estado               | 0x6332f7414e45a042530bd50831344feb995be0a9c43a5a21ef1a49218f85176a / 0x1de7eae218e0cd33aa6de5c0fc9ff215ba71f896dd1420a447b22d6900142730 |
+| F-3       | Dar de alta (allowPlayer) y banear (banPlayer) en JoyfeGame  | 0x6332f7414e45a042530bd50831344feb995be0a9c43a5a21ef1a49218f85176a / 0x1de7eae218e0cd33aa6de5c0fc9ff215ba71f896dd1420a447b22d6900142730 |
+| F-4       | Registro de jugador con alias (y rechazo sin permiso)        | 0xbee5e1d2f91ba34d4392a0828fca4dd4bb5d8e34bf9665118a284ea8220b89c1 / 0xd5394aa2656f16ae7ff8bdad8bdbb16397326ddb705bed7d22008cb3dc514196 |
+| F-5       | Swap ETH→JOY con el tipo de cambio definido                  | 0x4aec4c66506360ed839b01832f51330e6f2061782d501bd9ef87ef80760dc0a1 / 0x6308b3d5c773203cafc32761bc40c1af5f0086007d49e6f5c076fbd3bb338dd |
+| F-6       | Crear ítem en catálogo y activarlo                           | 0x2742096c53f976987c6cdcbc6d5ef597eb8c5f6cdca9e09d6d9a042a45261651 / 0x2aeb5d62f782e9b1e99c78f3d30f6e75f715f44e400169d2a09ce00321bd9e0d |
+| F-7       | Approve en JoyfeToken + compra de ítem con JOY (buyItem)     | 0x6ce3243c1300d3422b9b88e00bb314a7219bc92a748794a5bd285aeb750e1acf / 0x38a4efc2a56256df45fd1a0d61e5d19f7610cd02e2beac01057d447d5b6ec8f7 |
+| F-8       | Consulta de perfil e inventario del jugador                  | (llamada view - captura) |
+| F-9       | Swap que supera el umbral y retira ETH automáticamente       | 0x674cc3b975f1eeae59f95156c6798863e6c136940aa16cde5048510aa028c3b0 |
+| F-10      | Edición parcial de ítem (updateItem estilo PATCH)            | 0xe924a1513d9b9adef1b954499d89cadf4b0f2b648e714c30feba7a2371aa4927 |
